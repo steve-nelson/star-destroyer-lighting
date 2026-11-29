@@ -1,0 +1,13 @@
+[Unit]
+Description=Star Destroyer display base show
+After=sound.target local-fs.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@APP@
+ExecStart=@APP@/.venv/bin/python @APP@/show.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# Opening crawl text for the display base.
+#
+# Lines starting with # are ignored. Put a blank line between blocks.
+#   -- text    a small centred heading (for example an episode number)
+#   == TEXT    a large centred title
+#   anything else is body text: each block becomes one justified paragraph
+#
+# Replace everything below with your own crawl text, then restart the show:
+#   sudo systemctl restart starshow
+
+-- Placeholder
+
+== YOUR TITLE HERE
+
+This is placeholder text for the opening crawl. Replace it with your own words by editing crawl.txt on the Raspberry Pi. Each block of lines becomes one paragraph.
+
+Paragraphs are justified to fill the width, and the text tilts away into the distance as it scrolls, fading out as it nears the horizon.
+
+Keep the crawl to three or four short paragraphs so it finishes in about a minute and a half.

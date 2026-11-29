@@ -1,0 +1,50 @@
+LASER CUTTING JOB SPECIFICATION - ACRYLIC DISPLAY BASE  (REV C)
+All dimensions in mm. Cut lines are red hairlines (SVG) / layer "CUT" (DXF).
+SVG and DXF files contain identical parts - use whichever suits your software.
+Parts may be re-nested to suit your sheet sizes.
+Dimensioned drawings: Display_Base_Drawings.pdf (5 pages, rev C).
+
+Rev C replaces the earlier files: larger display wedge, wider USB-C pocket in
+spacer 2, cable slot moved, two pole blocks instead of three.
+
+---------------------------------------------------------------
+SHEET 1 - 5 mm BLACK CAST ACRYLIC (gloss)
+Files: 5mm_black_acrylic.svg / .dxf / preview_5mm_black_acrylic.png
+---------------------------------------------------------------
+Qty  Part                  Size              Notes
+1    Top plate             400 x 240, R10    GLOSS FACE UP - this is the visible
+                                              display surface. Pole hole 10.2,
+                                              speaker grille holes, cable slot
+                                              40 x 12, 4 x 3.2 corner holes
+3    Spacer frames         400 x 240, R10    Hollow, 15 mm walls. Spacer 2 has a
+                                              25 mm wide pocket through the rear
+                                              wall (for a USB-C power board)
+2    Pole blocks           40 x 40           10.2 centre hole
+
+---------------------------------------------------------------
+SHEET 2 - 3 mm BLACK CAST ACRYLIC
+Files: 3mm_black_acrylic.svg / .dxf / preview_3mm_black_acrylic.png
+---------------------------------------------------------------
+Qty  Part                  Size              Notes
+1    Bottom plate          400 x 240, R10    4 x 3.2 corner holes
+2    Wedge sides           52 x 45           Angled profile (60 degree slope)
+1    Wedge back            90 x 45
+1    Wedge top             90 x 27.3
+1    Hull disc             70 dia            10.2 centre hole
+
+---------------------------------------------------------------
+SHEET 3 - 3 mm SMOKED GREY TINTED ACRYLIC (transparent)
+Files: 3mm_smoked_acrylic.svg / .dxf / preview_3mm_smoked_acrylic.png
+---------------------------------------------------------------
+Qty  Part                  Size              Notes
+1    Wedge front           90 x 55.4         A small screen must show through
+                                              it - a medium/dark smoke tint
+
+---------------------------------------------------------------
+NOTES
+- Please keep protective film on all parts.
+- Edges are visible on the finished base, so a clean laser-cut edge on the
+  black parts is preferred (cast rather than extruded).
+- Optional: the small display wedge (sides/back/top/front) could instead be
+  line-bent if that is easier or cheaper - happy to take advice.
+- Assembly will be done by the customer.

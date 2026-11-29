@@ -1,0 +1,80 @@
+# Star Destroyer display base - settings for show.py
+# Edit this file, then restart the show:   sudo systemctl restart starshow
+# Colours are [red, green, blue], each 0-255. Times are in seconds.
+
+[hardware]
+trigger_gpio = 26        # BCM GPIO26 = physical pin 37. Driven by the Nano ESP32's D0 pin.
+test_button_gpio = 5     # Display HAT Mini button A: plays the sequence without the Nano
+fps = 25                 # frames per second sent to the screen
+flip_180 = false         # set to true if the picture is upside down in the wedge
+
+[audio]
+file = "assets/theme.mp3"                     # YOUR audio file (mp3 or wav). Leave "" for silence.
+volume = 0.6                                  # 0.0 - 1.0. Keep at or below 0.7 for the 8 ohm 1 W speaker.
+device = "plughw:CARD=sndrpihifiberry,DEV=0"  # the Audio Amp SHIM. Check the name with: aplay -l
+start_with = "logo"                           # start the music with: "intro", "logo", "ship", "crawl" or "credits"
+
+[intro]
+# Optional line of your own words shown before the logo. Leave text = "" to skip it.
+text = ""
+seconds = 6
+colour = [75, 213, 238]
+size = 17
+
+[logo]
+file = "assets/logo.png"   # YOUR logo image, ideally a PNG with a transparent background
+seconds = 8                # how long it takes to shrink away
+end_scale = 0.04           # how small it gets before it disappears
+
+[ship]
+title = "IMPERIAL I-CLASS STAR DESTROYER"
+lines = [
+  "Manufacturer: Kuat Drive Yards",
+  "Length: 1,600 metres",
+  "Role: Capital ship",
+  "",
+  "Model scale 1:2700  -  600 mm long",
+]
+seconds = 14
+line_delay = 0.7           # gap between each line appearing
+title_size = 19
+text_size = 14
+title_colour = [255, 232, 31]
+text_colour = [225, 230, 240]
+
+[crawl]
+file = "crawl.txt"         # the crawl text - see the notes at the top of that file
+font = ""                  # path to a .ttf font of your choice, or "" for DejaVu Sans Bold
+speed = 22                 # how fast the text moves away (higher = faster, shorter crawl)
+text_size = 20
+title_size = 30
+heading_size = 18
+colour = [255, 232, 31]
+horizon = 16               # screen row (from the top) where the text vanishes
+end_distance = 60          # the crawl fades once its last line is this many rows below the horizon
+
+[credits]
+# "== text"       a large centred line
+# "-- text"       a small centred heading
+# "Role | NAME"   two columns: the role right-aligned, the name left-aligned (like the film credits)
+# plain text      a centred name
+# ""              a gap
+lines = [
+  "== STAR DESTROYER",
+  "",
+  "-- The Model",
+  "Built by | YOUR NAME",
+  "Scale | 1:2700",
+  "Completed | MONTH YEAR",
+  "",
+  "-- Lighting and Electronics",
+  "Design and build | YOUR NAME",
+]
+speed = 24                 # pixels per second
+hold_last = 3              # seconds to hold once the credits are centred
+title_size = 20
+name_size = 15
+role_size = 13
+heading_size = 13
+colour = [140, 212, 224]          # light blue, taken from the film credits you sent
+heading_colour = [128, 192, 204]  # roles and headings, a touch dimmer
