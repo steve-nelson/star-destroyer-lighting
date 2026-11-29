@@ -8,7 +8,7 @@ app - no custom app needed.
 accent lights along the hull sides) through three TBD62083APG 8-channel driver chips, built on two 5 x 7 cm prototype boards that fit inside the hull. Every channel plugs in
 with a 2-pin JST XH connector, so LEDs can be swapped on and off for testing.
 Power comes from a single USB-C charger via a USB-C Power Delivery breakout board, with only two
-wires (+5V and GND) running up through the model's display-stand support pole - including to the
+power wires (+5V and GND, plus the display base's trigger wire) running up through the model's display-stand support pole - including to the
 Nano itself, powered through its own USB-C port rather than its VIN pin (VIN needs 6-21V; this
 design's shared bus is 5V).
 
@@ -53,7 +53,31 @@ was already proven.
   parts of the main sketch: the Bluetooth button protocol and its checksum, and the maths behind
   the engine spool-up, breathing, shimmer and gamma correction.
 - **`main_nano_esp32.ino`** - the main sketch (Bluetooth control, all 20 channels, engine and
-  accent-light PWM).
+  accent-light PWM, and the D0 trigger for the display base).
+
+### `display_base/` - the acrylic display base
+
+The black acrylic stand the model sits on: a small screen behind a smoked-acrylic wedge that plays
+an opening sequence (logo, ship card, a receding text crawl and credits) with music whenever the
+light show starts. A Raspberry Pi Zero 2 W with a Pimoroni Display HAT Mini and Audio Amp SHIM
+runs it. Start with **`display_base/docs/display_build_guide.pdf`**; `display_base/README.md` maps
+the folder.
+
+- **`docs/`** - the build guide (parts, wiring, eight staged builds with checks), the acrylic
+  assembly guide (exploded views) and the rev C acrylic drawings.
+- **`base_cut_files/`** - rev C SVG/DXF laser-cut files, sheet previews and `JOB_SPEC.txt` for the
+  fabricator.
+- **`pi/`** - everything that goes on the Pi: `show.py`, `config.toml`, `crawl.txt`, `install.sh`,
+  `starshow.service`. Your own logo and music go in `pi/assets/` (none included).
+- **`nano/display_trigger_snippet.ino`** - the four trigger additions, kept for reference. They are
+  already applied to `build/main_nano_esp32.ino`.
+- **`tools/`** - the scripts that regenerate the cut files, drawings, diagrams and guides.
+
+**How it connects:** the HUSB238 USB-C board moves into a pocket in the base's rear wall and feeds
+two fused 5 V branches (F1 to the lighting up the pole, F2 to the Pi). A third pole wire runs from
+Nano **D0** through a 1 kΩ resistor to the Pi's **GPIO26** (pin 37). D0 is HIGH while the show
+runs, so the sequence starts on ON and fades out early on OFF or the 2-hour auto-off. The three
+pole wires join at a JST-PH 3-pin plug so the model can be lifted off.
 
 ## Board layout and channel plan
 
@@ -119,7 +143,9 @@ Edit the `PRESETS` table near the top of `main_nano_esp32.ino` to change them. S
 
 ## Status
 
-The circuit and sketches have been proven on a breadboard with the pin and engine test sketches.
+The lighting circuit and sketches have been proven on a breadboard with the pin and engine test
+sketches. The display base (and the D0 trigger in the main sketch) has not yet been built or run
+on real hardware: the Pi code has only been run on a computer with simulated hardware.
 
 ## Licence
 

@@ -79,6 +79,11 @@ const uint8_t N_HULL = sizeof(HULL_PINS);   // works out to 10 automatically fro
 const uint8_t ACCENT_PIN = D9;
 const uint8_t ACCENT_PWM_CH = 7;   // the 8th (last spare) LEDC channel, used on older core 2.x installs
 
+// Display base trigger: HIGH while the show runs, LOW when it stops. Third pole
+// wire, through 1 kOhm in the base, to the Raspberry Pi's GPIO26 (see
+// display_base/). D0, not D1: D1 is the serial TX pin and chatters at power-on.
+const uint8_t DISPLAY_TRIGGER_PIN = D0;
+
 // ---------- ENGINE PWM (LEDC) ----------
 // PWM (pulse-width modulation) is how a digital pin - which can only be fully
 // on or fully off - is made to look dimmed: it is switched on and off very
@@ -326,12 +331,14 @@ void startShow() {
   lastEngineMs = 0;
   t0 = millis();       // "time zero" for this run - every timing check in loop() measures from here
   state = RUNNING;
+  digitalWrite(DISPLAY_TRIGGER_PIN, HIGH);   // tell the display base to start
 }
 
 // Called once, the moment the OFF button is pressed. Zones switch off
 // immediately, but the engines are left running so updateFade() can wind
 // them down smoothly over FADE_OUT_MS rather than cutting them instantly.
 void stopShow() {
+  digitalWrite(DISPLAY_TRIGGER_PIN, LOW);    // tell the display base to stop
   digitalWrite(BRIDGE_PIN, LOW);
   digitalWrite(HANGAR_PIN, LOW);
   for (uint8_t i = 0; i < N_HULL; i++) digitalWrite(HULL_PINS[i], LOW);
@@ -468,6 +475,8 @@ void setup() {
   pinMode(BRIDGE_PIN, OUTPUT);
   pinMode(HANGAR_PIN, OUTPUT);
   for (uint8_t i = 0; i < N_HULL; i++) pinMode(HULL_PINS[i], OUTPUT);
+  pinMode(DISPLAY_TRIGGER_PIN, OUTPUT);
+  digitalWrite(DISPLAY_TRIGGER_PIN, LOW);   // display base idle until the show starts
   allOff();
 
   // --- Seed the random number generator ---
