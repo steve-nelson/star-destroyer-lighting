@@ -40,6 +40,10 @@ void setEngine(uint8_t i, uint32_t duty) {
 }
 
 void setup() {
+#if PWM_CORE_V3
+  // core 3.x boot code keeps 3 LEDC channels for the on-board RGB LED; free them (see main sketch pwmBegin)
+  for (uint8_t p : {LED_RED, LED_GREEN, LED_BLUE}) { ledcDetach(p); pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
+#endif
   for (uint8_t i = 0; i < N_ENG; i++) {
     pinMode(ENG_PINS[i], OUTPUT);
 #if PWM_CORE_V3

@@ -206,17 +206,27 @@ unsigned long fadeStart = 0;    // millis() value at the moment OFF was pressed
 // Turns on the LEDC hardware PWM channel for each of the 7 engine pins.
 // This only has to run once, in setup() - after this, setEngine() is all
 // that is needed to change an engine's brightness.
+uint8_t pwmFails = 0;   // how many PWM pins failed to attach (reported by /status as "pwm_ok")
+
 void pwmBegin() {
+#if PWM_CORE_V3
+  // The Nano ESP32's core 3.x boot code fades the on-board RGB LED with
+  // analogWrite(), which quietly keeps 3 of the 8 LEDC channels. Without this,
+  // only 5 are left: Main 1-3 and two boosters get PWM, while the other two
+  // boosters and the accents stay dark. Freeing them (and leaving the RGB LED
+  // off - it's active-low) gives all 8 back to the model.
+  for (uint8_t p : {LED_RED, LED_GREEN, LED_BLUE}) { ledcDetach(p); pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
+#endif
   for (uint8_t i = 0; i < N_CH; i++) {
 #if PWM_CORE_V3
-    ledcAttach(CH_PINS[i], PWM_FREQ, PWM_BITS);   // newer core: pick the pin directly, channel number is handled internally
+    if (!ledcAttach(CH_PINS[i], PWM_FREQ, PWM_BITS)) pwmFails++;   // newer core: pick the pin directly, channel number is handled internally
 #else
     ledcSetup(i, PWM_FREQ, PWM_BITS);             // older core: set up PWM "channel" i (0-6, one per engine)...
     ledcAttachPin(CH_PINS[i], i);                 // ...then connect that channel to the actual engine pin
 #endif
   }
 #if PWM_CORE_V3
-  ledcAttach(ACCENT_PIN, PWM_FREQ, PWM_BITS);       // the accent channel gets PWM too
+  if (!ledcAttach(ACCENT_PIN, PWM_FREQ, PWM_BITS)) pwmFails++;   // the accent channel gets PWM too
 #else
   ledcSetup(ACCENT_PWM_CH, PWM_FREQ, PWM_BITS);
   ledcAttachPin(ACCENT_PIN, ACCENT_PWM_CH);
@@ -467,8 +477,8 @@ void wifiBegin() {
   web.on("/status", HTTP_GET, []() {
     if (!keyOk()) return;
     static const char *STATES[] = {"idle", "running", "fading"};
-    char json[64];
-    snprintf(json, sizeof(json), "{\"state\":\"%s\",\"preset\":\"%s\"}", STATES[state], PRESETS[presetIdx].name);
+    char json[80];
+    snprintf(json, sizeof(json), "{\"state\":\"%s\",\"preset\":\"%s\",\"pwm_ok\":%s}", STATES[state], PRESETS[presetIdx].name, pwmFails ? "false" : "true");
     web.send(200, "application/json", json);
   });
   web.begin();
