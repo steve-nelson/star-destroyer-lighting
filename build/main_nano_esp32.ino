@@ -450,8 +450,8 @@ bool keyOk() {
 }
 
 void wifiBegin() {
+  WiFi.setHostname(WIFI_HOSTNAME);   // must come before WiFi.mode() on core 3.x, or the default name is used
   WiFi.mode(WIFI_STA);
-  WiFi.setHostname(WIFI_HOSTNAME);
   WiFi.setAutoReconnect(true);       // rejoins by itself after a router restart
   WiFi.begin(WIFI_SSID, WIFI_PASS);  // connects in the background - nothing waits for it
   const char *hdrs[] = {"X-Key"};

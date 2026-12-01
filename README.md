@@ -162,6 +162,13 @@ otherwise it gets `403`:
 Example: `curl -X POST -H 'X-Key: <key>' http://stardestroyer.lan/cmd/on`. Bluetooth keeps working
 alongside it. The key is only a speed bump, because it travels as plain HTTP on your own network.
 
+Build with the **Espressif ESP32 core 3.x** (tested on 3.3.13). Core 4.0 rewrote the Bluetooth
+library and this sketch won't build on it. On an Apple Silicon Mac without Rosetta, Arduino's own
+upload tool won't run, so compile with `arduino-cli compile -b esp32:esp32:nano_nora --output-dir out <sketch>`
+and flash with Homebrew's `dfu-util --device 0x2341:0x0070 -D out/<sketch>.ino.bin -R`.
+Tested on the real board on 1 Dec 2026: it joins the Wi-Fi as `stardestroyer`, every command
+works, and a missing or wrong key gets `403`.
+
 ## Status
 
 The lighting circuit and sketches have been proven on a breadboard with the pin and engine test
