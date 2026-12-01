@@ -141,6 +141,27 @@ it is still selected after power-off. The preset name is reported on the app's U
 Edit the `PRESETS` table near the top of `main_nano_esp32.ino` to change them. See
 `build/engine_presets.pdf`, Stage 7 of the build guide, and `main_sketch_explained.pdf`.
 
+## Optional Wi-Fi control (Home Assistant)
+
+The Nano ESP32 has Wi-Fi on the same chip, so no extra wiring is needed. Copy
+`build/secrets.example.h` to `secrets.h` next to the sketch (in the same sketch folder as
+`main_nano_esp32.ino`), fill in your Wi-Fi name, password and a long random key, then upload.
+`secrets.h` is git-ignored. Without it the sketch builds exactly as before, Bluetooth only.
+
+The board then also answers on port 80. Every request needs the key in an `X-Key` header,
+otherwise it gets `403`:
+
+| Request | Same as |
+|---|---|
+| `POST /cmd/on` | button 1 |
+| `POST /cmd/off` | button 2 |
+| `POST /cmd/next` | button 3 |
+| `POST /cmd/prev` | button 4 |
+| `GET /status` | returns `{"state":"idle/running/fading","preset":"Medium"}` |
+
+Example: `curl -X POST -H 'X-Key: <key>' http://stardestroyer.lan/cmd/on`. Bluetooth keeps working
+alongside it. The key is only a speed bump, because it travels as plain HTTP on your own network.
+
 ## Status
 
 The lighting circuit and sketches have been proven on a breadboard with the pin and engine test

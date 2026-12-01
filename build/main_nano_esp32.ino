@@ -8,6 +8,8 @@
 // The chosen preset is remembered after power-off. Presets change only the
 // engines; every other channel just switches on and off with the show.
 // The show also switches itself off after AUTO_OFF_MS (default 2 hours).
+// Optional: the same four commands over Wi-Fi (e.g. from Home Assistant) when
+// a secrets.h file is present - see "WI-FI CONTROL" below.
 //
 // The Nano ESP32 has Bluetooth built in (it acts like a Nordic UART device).
 // All 20 lighting channels go through TBD62083APG driver chips, so a HIGH pin
@@ -46,6 +48,19 @@
 #include <BLEUtils.h>
 #include <BLE2902.h>       // a small "descriptor" BLE needs so the phone can subscribe to notifications
 #include <Preferences.h>   // ESP32 built-in: stores small values in flash so they survive power-off
+// Optional Wi-Fi control (for Home Assistant). It only switches on when a
+// secrets.h file sits next to this sketch (copy secrets.example.h). secrets.h
+// is git-ignored, so the Wi-Fi password never reaches GitHub. Without it the
+// sketch builds exactly as before, Bluetooth only.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#include <WiFi.h>
+#include <WebServer.h>
+#define WIFI_CONTROL 1
+static_assert(sizeof(WEB_KEY) > 16, "secrets.h: make WEB_KEY at least 16 characters");
+#else
+#define WIFI_CONTROL 0
+#endif
 #if __has_include("esp_arduino_version.h")
 #include "esp_arduino_version.h"   // only exists on newer ("core 3.x") installs - used below to detect which one we have
 #endif
@@ -411,6 +426,54 @@ void changePreset(int step) {
   notifyPhone(msg);
 }
 
+// ---------------------------------------------------------------------------
+// WI-FI CONTROL (only when secrets.h exists - see the top of the file)
+// A tiny web server that does exactly what the Control Pad buttons do: it
+// just sets pendingCmd, and loop() acts on it, so the show code can't tell
+// whether a command came from the phone or from Home Assistant.
+//   POST /cmd/on, /cmd/off, /cmd/next, /cmd/prev  = buttons 1, 2, 3, 4
+//   GET  /status  -> {"state":"running","preset":"Medium"}
+// Every request must send the shared key in an "X-Key" header, otherwise the
+// answer is 403 and nothing happens - so not just anything on the Wi-Fi can
+// drive the model.
+// Wi-Fi and Bluetooth share one radio. The ESP32 core handles that, as long
+// as Wi-Fi power saving is left on (its default), so it is never switched off.
+// ---------------------------------------------------------------------------
+#if WIFI_CONTROL
+WebServer web(80);
+
+bool keyOk() {
+  if (web.header("X-Key") == WEB_KEY) return true;
+  web.send(403, "text/plain", "bad key\n");
+  return false;
+}
+
+void wifiBegin() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setHostname(WIFI_HOSTNAME);
+  WiFi.setAutoReconnect(true);       // rejoins by itself after a router restart
+  WiFi.begin(WIFI_SSID, WIFI_PASS);  // connects in the background - nothing waits for it
+  const char *hdrs[] = {"X-Key"};
+  web.collectHeaders(hdrs, 1);       // the web server only keeps headers it was told about
+  static const char *CMDS[] = {"on", "off", "next", "prev"};
+  for (uint8_t i = 0; i < 4; i++) {
+    web.on(String("/cmd/") + CMDS[i], HTTP_POST, [i]() {
+      if (!keyOk()) return;
+      pendingCmd = i + 1;            // 1 = ON, 2 = OFF, 3 = next, 4 = previous - same as the buttons
+      web.send(202, "text/plain", "ok\n");
+    });
+  }
+  web.on("/status", HTTP_GET, []() {
+    if (!keyOk()) return;
+    static const char *STATES[] = {"idle", "running", "fading"};
+    char json[64];
+    snprintf(json, sizeof(json), "{\"state\":\"%s\",\"preset\":\"%s\"}", STATES[state], PRESETS[presetIdx].name);
+    web.send(200, "application/json", json);
+  });
+  web.begin();
+}
+#endif
+
 void updateEngines(unsigned long now) {
   float t = now / 1000.0;   // current time in seconds since the show started, for the shimmer waves below
   float dt = (now - lastEngineMs) / 1000.0;      // seconds since the previous tick
@@ -516,6 +579,10 @@ void setup() {
   adv->setScanResponse(true);
   adv->start();
 
+#if WIFI_CONTROL
+  wifiBegin();
+#endif
+
   if (START_ON_BOOT) startShow();
 }
 
@@ -526,6 +593,10 @@ void setup() {
 // pausing with delay() - that way Bluetooth and button presses are never
 // kept waiting.
 void loop() {
+#if WIFI_CONTROL
+  web.handleClient();   // answers any waiting Wi-Fi request (quick - it never waits)
+#endif
+
   // --- Act on the most recent button press, if any ---
   // pendingCmd is set by feedByte() (called from the Bluetooth RX
   // callback, which can happen at any moment) and is read and cleared
