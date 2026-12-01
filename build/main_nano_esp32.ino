@@ -58,6 +58,7 @@
 #include <WebServer.h>
 #define WIFI_CONTROL 1
 static_assert(sizeof(WEB_KEY) > 16, "secrets.h: make WEB_KEY at least 16 characters");
+static_assert(sizeof(WIFI_SSID) > 1, "secrets.h: WIFI_SSID is empty");
 #else
 #define WIFI_CONTROL 0
 #endif
