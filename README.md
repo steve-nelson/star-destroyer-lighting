@@ -167,7 +167,9 @@ library and this sketch won't build on it. On an Apple Silicon Mac without Roset
 upload tool won't run, so compile with `arduino-cli compile -b esp32:esp32:nano_nora --output-dir out <sketch>`
 and flash with Homebrew's `dfu-util --device 0x2341:0x0070 -D out/<sketch>.ino.bin -R`.
 Tested on the real board on 1 Dec 2026: it joins the Wi-Fi as `stardestroyer`, every command
-works, and a missing or wrong key gets `403`.
+works, and a missing or wrong key gets `403`. All 7 engines confirmed lit on the perfboard on
+core 3.3.13. That needed a fix: the core's boot-time RGB-LED fade keeps 3 of the 8 PWM channels,
+so the sketches free them first. `/status` reports `"pwm_ok": false` if any PWM pin ever fails to attach.
 
 ## Status
 
