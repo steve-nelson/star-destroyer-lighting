@@ -8,12 +8,30 @@
 # Replace everything below with your own crawl text, then restart the show:
 #   sudo systemctl restart starshow
 
--- Placeholder
+-- Episode IV
 
-== YOUR TITLE HERE
+== A NEW HOPE
 
-This is placeholder text for the opening crawl. Replace it with your own words by editing crawl.txt on the Raspberry Pi. Each block of lines becomes one paragraph.
+It is a period of civil war.
+Rebel spaceships, striking
+from a hidden base, have
+won their first victory
+against the evil Galactic
+Empire.
 
-Paragraphs are justified to fill the width, and the text tilts away into the distance as it scrolls, fading out as it nears the horizon.
+During the battle, rebel
+spies managed to steal
+secret plans to the Empire's
+ultimate weapon, the
+DEATH STAR, an armored space
+station with enough
+power to destroy an entire
+planet.
 
-Keep the crawl to three or four short paragraphs so it finishes in about a minute and a half.
+Pursued by the Empire's
+sinister agents, Princess
+Leia races home aboard her
+starship, custodian of the
+stolen plans that can save
+her people and restore
+freedom to the galaxy....

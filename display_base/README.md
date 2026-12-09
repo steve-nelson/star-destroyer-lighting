@@ -1,7 +1,7 @@
 # Star Destroyer display base
 
 The black acrylic display base for the 1:2700 Star Destroyer: a small screen in an angled wedge that plays an
-opening sequence (your logo, a ship card, a receding text crawl and credits) with music whenever the light show starts.
+opening sequence (your logo, a receding text crawl, credits and a ship card) with music whenever the light show starts.
 
 Start with **docs/display_build_guide.pdf**.
 

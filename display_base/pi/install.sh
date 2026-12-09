@@ -21,6 +21,8 @@ apt-get install -y python3-numpy python3-pil python3-gpiozero python3-lgpio pyth
 
 echo "== Enabling SPI (for the Display HAT Mini)"
 raspi-config nonint do_spi 0
+# The display uses GPIO 9 (SPI MISO) as its D/C pin, so stop the SPI driver claiming it.
+grep -q '^dtoverlay=spi0-2cs,no_miso' "$CONFIG" || echo 'dtoverlay=spi0-2cs,no_miso' >> "$CONFIG"
 
 echo "== Setting up the Audio Amp SHIM in $CONFIG"
 cp "$CONFIG" "$CONFIG.before-starshow"

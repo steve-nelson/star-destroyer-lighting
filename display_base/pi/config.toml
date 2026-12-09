@@ -35,7 +35,7 @@ lines = [
   "",
   "Model scale 1:2700  -  600 mm long",
 ]
-seconds = 14
+seconds = 11.5             # total: 10 on screen, then a 1.5 second fade out
 line_delay = 0.7           # gap between each line appearing
 title_size = 19
 text_size = 14
@@ -63,12 +63,12 @@ lines = [
   "== STAR DESTROYER",
   "",
   "-- The Model",
-  "Built by | YOUR NAME",
+  "Built by | Steve Nelson",
   "Scale | 1:2700",
-  "Completed | MONTH YEAR",
+  "Completed | DECEMBER 2026",
   "",
   "-- Lighting and Electronics",
-  "Design and build | YOUR NAME",
+  "Design and build | Steve Nelson",
 ]
 speed = 24                 # pixels per second
 hold_last = 3              # seconds to hold once the credits are centred

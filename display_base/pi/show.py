@@ -3,7 +3,7 @@
 Star Destroyer display base - opening sequence for the Pimoroni Display HAT Mini.
 
 Each time it is triggered it plays, in order:
-    [optional intro line] -> logo -> ship card -> perspective crawl -> credits
+    [optional intro line] -> logo -> perspective crawl -> credits -> ship card
 then fades to black and switches the backlight off.
 
 Trigger:  GPIO26 (physical pin 37) goes HIGH when the Nano ESP32 starts the light
@@ -437,8 +437,8 @@ class Sequence:
         stars = make_starfield()
         self.cfg = cfg
         self.scenes = [("intro", IntroScene(cfg)), ("logo", LogoScene(cfg, stars)),
-                       ("ship", ShipCardScene(cfg, stars)), ("crawl", CrawlScene(cfg, stars)),
-                       ("credits", CreditsScene(cfg))]
+                       ("crawl", CrawlScene(cfg, stars)), ("credits", CreditsScene(cfg)),
+                       ("ship", ShipCardScene(cfg, stars))]
         self.scenes = [(n, s) for n, s in self.scenes if s.duration > 0]
         self.starts = {}
         t = 0.0
